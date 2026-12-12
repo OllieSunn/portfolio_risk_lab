@@ -1,4 +1,24 @@
-# Portfolio Risk Lab
+# Portfolio risk in Python
+
+[Start with the hedge calculation](hedge/model.py) · [See the tests](hedge/test_run.py) · [Run the monthly example](hedge/run.py)
+
+I wanted to check whether a rolling hedge was using information that would have been available at the time. The slice ends at the start of the month being tested.
+
+```python
+beta = st.linear_regression(market[i - WINDOW : i], basket[i - WINDOW : i]).slope
+result = pnl(data[i], beta, previous_beta, var_forecast(losses))
+```
+
+Change the return in the forecast month. The P&L should change, but the hedge ratio and forecast should stay the same. [test_timing](hedge/test_run.py) checks exactly that.
+
+| Calculation | Where to look |
+|---|---|
+| Read the sample and exclude the incomplete month | [prices.py](hedge/prices.py) |
+| Estimate beta, charge turnover and compare the loss with VaR | [model.py](hedge/model.py) |
+| Simulate correlated shocks and roll the covariance window | [risk.py](multi_asset/risk.py) |
+| Compare an AR(1) forecast with the past average | [forecast/run.py](forecast/run.py) |
+
+## Monthly research note
 
 **The hedge lowered annualised volatility from 28.64% to 21.83%. Why did it make the worst month worse?**
 
@@ -6,7 +26,7 @@
 
 In January 1996 the market rose 3.26%. A short index position worth 1.73 times the long portfolio lost 5.64% of long capital. At the same time, Adobe fell 45.16%. That single holding contributed 15.05 percentage points of loss. I would check the largest individual positions before increasing the index hedge.
 
-[Read the full case](hedge/README.md) · [See the calculations](hedge/run.py) · [Compare the results](hedge/summary.csv)
+[Read the full case](hedge/README.md) · [See the calculations](hedge/model.py) · [Compare the results](hedge/summary.csv)
 
 ### Two different checks
 
